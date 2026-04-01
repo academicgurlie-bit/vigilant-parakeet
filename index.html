@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meadow Voice 🎤</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f0a; --bg2:#141810; --bg3:#1a2014;
+  --forest:#3a5c32; --sage:#7aaa72; --sage-l:#a8c8a0;
+  --gold:#c8953a; --gold-l:#e0b060; --gold-ll:#f0cc80;
+  --parch:#f0e8d0; --cream:#fdf8ee;
+  --mush:#9a7a5a; --mush-l:#c0a080;
+  --rose:#c07870; --rose-l:#d9a09a;
+  --lav:#8878b0; --lav-l:#b0a0d0;
+  --border:rgba(240,232,208,.1); --border-g:rgba(200,149,58,.25);
+  --card:rgba(255,255,255,.04); --card-h:rgba(255,255,255,.07);
+  --shadow:0 4px 24px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--parch);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 15%,rgba(58,92,50,.14) 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(200,149,58,.07) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+.shell{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{padding:20px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.wordmark{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--parch)}
+.wordmark em{font-style:italic;color:var(--gold-l)}
+.streak-pill{background:rgba(200,149,58,.12);border:1px solid var(--border-g);border-radius:20px;padding:4px 12px;font-size:.7rem;color:var(--gold-l);font-family:'Lora',serif;font-style:italic}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:14px 22px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;font-family:'Lora',serif;font-size:.7rem;padding:7px 13px;border-radius:20px;border:1px solid transparent;color:var(--mush-l);cursor:pointer;transition:all .2s;white-space:nowrap;user-select:none}
+.tab.active{background:rgba(122,170,114,.12);border-color:rgba(122,170,114,.25);color:var(--sage-l)}
+.tab:hover:not(.active){color:var(--parch)}
+
+/* PAGES */
+.page{display:none;flex-direction:column;padding:16px 22px 110px}
+.page.active{display:flex}
+
+/* SECTION */
+.sec{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--parch)}
+.sec-sub{font-size:.68rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;cursor:pointer;background:none;border:none;padding:0;color:var(--mush-l);transition:color .2s}
+.sec-sub:hover{color:var(--gold-l)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px;transition:all .2s}
+.card:hover{background:var(--card-h)}
+.card.highlight{border-color:rgba(122,170,114,.3);background:rgba(122,170,114,.05)}
+.card.warn{border-color:rgba(200,149,58,.3);background:rgba(200,149,58,.05)}
+.card.urgent{border-color:rgba(192,120,112,.3);background:rgba(192,120,112,.05)}
+.card.pinned{border-color:rgba(136,120,176,.35);background:rgba(136,120,176,.06)}
+
+/* HERO — focus today */
+.focus-hero{background:linear-gradient(145deg,#131f0e,#0e1a0a);border:1px solid rgba(122,170,114,.22);border-radius:22px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.focus-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(122,170,114,.35),transparent)}
+.fh-label{font-size:.64rem;color:var(--sage);text-transform:uppercase;letter-spacing:.1em;font-family:'Lora',serif;margin-bottom:5px}
+.fh-skill{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--parch);margin-bottom:6px}
+.fh-sub{font-size:.74rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;line-height:1.5;margin-bottom:14px}
+.fh-last-fix{background:rgba(200,149,58,.08);border:1px solid rgba(200,149,58,.18);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.74rem;color:var(--gold-l);font-family:'Lora',serif;font-style:italic}
+.fh-last-fix strong{color:var(--gold-ll);font-style:normal;display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;font-family:'Nunito',sans-serif}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:10px 18px;font-family:'Lora',serif;font-size:.78rem;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--forest),var(--sage));color:var(--cream)}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-gold{background:rgba(200,149,58,.15);border:1px solid var(--border-g);color:var(--gold-l)}
+.btn-gold:hover{background:rgba(200,149,58,.25)}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--mush-l)}
+.btn-ghost:hover{border-color:var(--mush-l);color:var(--parch)}
+.btn-rose{background:rgba(192,120,112,.12);border:1px solid rgba(192,120,112,.3);color:var(--rose-l)}
+.btn-rose:hover{background:rgba(192,120,112,.22)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 13px;font-size:.7rem;border-radius:9px}
+
+/* FIELDS */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.63rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;margin-bottom:5px;letter-spacing:.04em}
+.field label .req{color:var(--rose);margin-left:2px}
+.field input,.field textarea,.field select{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-family:'Lora',serif;font-size:.8rem;color:var(--parch);outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(122,170,114,.4)}
+.field textarea{resize:vertical;min-height:72px;line-height:1.6}
+.field select option{background:#1a1a14}
+.field-row{display:flex;gap:8px}
+.field-row .field{flex:1}
+
+/* SKILL PILLS */
+.skill-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.skill-pill{padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--mush-l);font-family:'Lora',serif;font-size:.72rem;cursor:pointer;transition:all .2s}
+.skill-pill:hover{border-color:var(--border-g);color:var(--parch)}
+.skill-pill.sel{background:rgba(122,170,114,.15);border-color:rgba(122,170,114,.4);color:var(--sage-l)}
+
+/* FIX CHECK */
+.fix-check-row{display:flex;gap:8px;margin-bottom:12px}
+.fix-opt{flex:1;text-align:center;padding:9px 6px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:.72rem;color:var(--mush-l);cursor:pointer;transition:all .2s;font-family:'Lora',serif}
+.fix-opt:hover{border-color:var(--border-g)}
+.fix-opt.sel-yes{background:rgba(122,170,114,.15);border-color:rgba(122,170,114,.4);color:var(--sage-l)}
+.fix-opt.sel-kinda{background:rgba(200,149,58,.12);border-color:rgba(200,149,58,.3);color:var(--gold-l)}
+.fix-opt.sel-no{background:rgba(192,120,112,.1);border-color:rgba(192,120,112,.3);color:var(--rose-l)}
+
+/* RATING */
+.rating-row{display:flex;gap:6px;margin-bottom:12px}
+.rating-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--mush-l);font-size:.8rem;cursor:pointer;transition:all .2s;font-family:'Playfair Display',serif;display:flex;align-items:center;justify-content:center}
+.rating-btn.sel{background:rgba(200,149,58,.2);border-color:var(--border-g);color:var(--gold-l)}
+
+/* SESSION HISTORY CARD */
+.history-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:all .2s;position:relative}
+.history-card:hover{background:var(--card-h);border-color:var(--border-g)}
+.history-card.pinned-card{border-color:rgba(136,120,176,.35)}
+.hc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hc-focus{font-family:'Lora',serif;font-size:.84rem;color:var(--parch);font-weight:500}
+.hc-date{font-size:.64rem;color:var(--mush-l);font-style:italic}
+.hc-rating{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--gold-l);margin-left:8px;flex-shrink:0}
+.hc-mistake{font-size:.74rem;color:rgba(240,232,208,.7);font-family:'Lora',serif;font-style:italic;line-height:1.5;margin-bottom:6px}
+.hc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hc-tag{font-size:.62rem;padding:3px 8px;border-radius:10px;border:1px solid var(--border);color:var(--mush-l);font-family:'Lora',serif}
+.hc-tag.fix{border-color:rgba(200,149,58,.25);color:var(--gold-l)}
+.hc-tag.pinned-tag{border-color:rgba(136,120,176,.3);color:var(--lav-l)}
+.hc-pin{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:.85rem;opacity:.4;transition:opacity .2s}
+.hc-pin:hover,.hc-pin.active{opacity:1}
+
+/* EXTERNAL FEEDBACK */
+.ext-card{background:rgba(136,120,176,.08);border:1px solid rgba(136,120,176,.2);border-radius:15px;padding:14px;margin-bottom:9px}
+.ext-who{font-family:'Lora',serif;font-size:.78rem;color:var(--lav-l);margin-bottom:3px}
+.ext-quote{font-family:'Lora',serif;font-style:italic;font-size:.8rem;color:var(--parch);line-height:1.6;margin-bottom:8px}
+.ext-skill-tag{font-size:.64rem;padding:3px 9px;border-radius:10px;border:1px solid rgba(136,120,176,.3);color:var(--lav-l);font-family:'Lora',serif;display:inline-block;margin-bottom:6px}
+.ext-plan{font-size:.73rem;color:rgba(240,232,208,.65);font-family:'Lora',serif;font-style:italic}
+
+/* SONGS */
+.song-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:all .2s}
+.song-card:hover{background:var(--card-h);border-color:var(--border-g)}
+.song-name{font-family:'Lora',serif;font-size:.88rem;color:var(--parch);margin-bottom:3px}
+.song-meta{font-size:.66rem;color:var(--mush-l);font-style:italic}
+.song-ghost{background:rgba(200,149,58,.07);border:1px solid rgba(200,149,58,.15);border-radius:10px;padding:10px;margin-top:10px;font-size:.73rem;color:var(--gold-l);font-family:'Lora',serif;font-style:italic;line-height:1.6;white-space:pre-wrap}
+.song-lyrics{font-size:.76rem;color:rgba(240,232,208,.7);font-family:'Lora',serif;line-height:1.8;margin-top:10px;white-space:pre-wrap}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-tile{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 8px;text-align:center}
+.stat-n{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--parch);display:block}
+.stat-l{font-size:.6rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;display:block;margin-top:2px}
+
+/* PROGRESS LOOPS */
+.loop-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:10px}
+.loop-title{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--parch);margin-bottom:12px}
+.loop-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.loop-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.loop-num{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--gold-l);width:20px;flex-shrink:0}
+.loop-text{flex:1}
+.loop-skill{font-size:.64rem;color:var(--sage-l);text-transform:uppercase;letter-spacing:.07em;font-family:'Nunito',sans-serif;margin-bottom:2px}
+.loop-fix{font-size:.76rem;color:var(--parch);font-family:'Lora',serif}
+.loop-count{font-size:.65rem;color:var(--mush-l);font-style:italic;margin-top:1px}
+
+/* FORMS */
+.form-panel{background:rgba(20,24,16,.8);border:1px solid rgba(122,170,114,.2);border-radius:18px;padding:18px;margin-bottom:14px;display:none}
+.form-panel.open{display:block}
+.form-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--parch);margin-bottom:14px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:#141810;border:1px solid rgba(122,170,114,.2);border-radius:20px;padding:22px;width:100%;max-width:440px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--parch);margin-bottom:16px}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.div-line{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent)}
+.div-dot{font-size:.6rem;color:var(--mush)}
+
+/* EMPTY */
+.empty{text-align:center;padding:28px 16px;font-family:'Lora',serif;font-style:italic;color:var(--mush);font-size:.78rem}
+.empty span{display:block;font-size:1.8rem;margin-bottom:8px}
+
+/* BOTTOM NAV */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(10,13,8,.95);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:10px 0 22px;display:flex;justify-content:space-around;z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 12px;transition:all .2s}
+.nb-icon{font-size:1.15rem;transition:transform .2s}
+.nb-label{font-size:.57rem;color:rgba(154,122,90,.5);font-family:'Lora',serif;font-style:italic;transition:color .2s}
+.nb.active .nb-icon{transform:scale(1.15)}
+.nb.active .nb-label{color:var(--sage-l)}
+
+/* LESSON CARD */
+.lesson-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.lesson-card:hover{background:var(--card-h);border-color:var(--border-g)}
+.lesson-card.active-lesson{border-color:rgba(122,170,114,.35);background:rgba(122,170,114,.07)}
+.lc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.lc-icon{font-size:1.5rem;flex-shrink:0}
+.lc-title{font-family:'Lora',serif;font-size:.88rem;color:var(--parch);font-weight:500;margin-bottom:3px}
+.lc-desc{font-size:.72rem;color:var(--mush-l);font-style:italic;line-height:1.5}
+.lc-task{background:rgba(200,149,58,.08);border:1px solid rgba(200,149,58,.18);border-radius:9px;padding:9px 11px;font-size:.72rem;color:var(--gold-l);font-family:'Lora',serif;margin-top:8px}
+.lc-task strong{color:var(--gold-ll);font-style:normal;font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px;font-family:'Nunito',sans-serif}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(154,122,90,.25);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="wordmark">Meadow <em>Voice</em></div>
+  <div class="streak-pill" id="streak-pill">🔥 0 day streak</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="goTo('home')">Today</div>
+  <div class="tab" onclick="goTo('history')">History</div>
+  <div class="tab" onclick="goTo('songs')">Songs</div>
+  <div class="tab" onclick="goTo('lessons')">Lessons</div>
+  <div class="tab" onclick="goTo('feedback')">Feedback</div>
+  <div class="tab" onclick="goTo('progress')">Progress</div>
+</div>
+
+<!-- ══════════════ TODAY / HOME ══════════════ -->
+<div class="page active" id="page-home">
+  <div style="height:14px"></div>
+
+  <!-- Focus Hero -->
+  <div class="focus-hero" id="focus-hero">
+    <div class="fh-label">🎯 Today's Focus</div>
+    <div class="fh-skill" id="fh-skill-display">No focus set yet</div>
+    <div class="fh-sub" id="fh-sub-display">Pick one skill to work on today. Lock in. Don't drift.</div>
+    <div class="fh-last-fix" id="fh-last-fix" style="display:none">
+      <strong>Last session's fix to attempt</strong>
+      <span id="fh-last-fix-text"></span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="openSessionModal()">▶ Start Practice Session</button>
+      <button class="btn btn-gold btn-sm" onclick="openFocusModal()">Change focus</button>
+    </div>
+  </div>
+
+  <!-- Pending journal warning -->
+  <div id="pending-journal-banner" style="display:none">
+    <div class="card urgent" style="margin-bottom:12px">
+      <div style="font-family:'Lora',serif;font-size:.82rem;color:var(--rose-l);margin-bottom:8px">⚠️ You haven't logged your last session yet</div>
+      <div style="font-size:.72rem;color:rgba(240,232,208,.6);font-family:'Lora',serif;font-style:italic;margin-bottom:10px">Journaling after every session is required — it's how you improve.</div>
+      <button class="btn btn-rose btn-sm btn-full" onclick="openJournalForPending()">Log that session now</button>
+    </div>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="stats-row">
+    <div class="stat-tile"><span class="stat-n" id="qs-sessions">0</span><span class="stat-l">sessions</span></div>
+    <div class="stat-tile"><span class="stat-n" id="qs-streak">0</span><span class="stat-l">streak</span></div>
+    <div class="stat-tile"><span class="stat-n" id="qs-loops">0</span><span class="stat-l">fix loops</span></div>
+  </div>
+
+  <div class="divider"><div class="div-line"></div><div class="div-dot">✦</div><div class="div-line"></div></div>
+
+  <!-- Last session summary -->
+  <div class="sec"><div class="sec-title">Last Session</div></div>
+  <div id="last-session-card">
+    <div class="empty"><span>🎙️</span>No sessions yet — start your first above</div>
+  </div>
+
+</div>
+
+<!-- ══════════════ HISTORY ══════════════ -->
+<div class="page" id="page-history">
+  <div style="height:14px"></div>
+  <div class="sec">
+    <div class="sec-title">Practice History</div>
+    <button class="sec-sub" onclick="togglePinnedOnly()" id="pin-filter-btn">show pinned</button>
+  </div>
+  <div id="history-list">
+    <div class="empty"><span>📋</span>Your practice sessions will appear here</div>
+  </div>
+</div>
+
+<!-- ══════════════ SONGS ══════════════ -->
+<div class="page" id="page-songs">
+  <div style="height:14px"></div>
+  <div class="sec">
+    <div class="sec-title">Songs & Lyrics</div>
+    <button class="sec-sub" onclick="openSongModal()">+ add song</button>
+  </div>
+  <div style="font-family:'Lora',serif;font-style:italic;font-size:.74rem;color:var(--mush-l);margin-bottom:14px;line-height:1.6">
+    Add songs to practice on the go. Mark ghost notes where you mess up.
+  </div>
+  <div id="songs-list">
+    <div class="empty"><span>🎵</span>No songs yet — add your originals and covers to practice anywhere</div>
+  </div>
+</div>
+
+<!-- ══════════════ LESSONS ══════════════ -->
+<div class="page" id="page-lessons">
+  <div style="height:14px"></div>
+  <div class="sec"><div class="sec-title">Lessons</div></div>
+  <div style="font-family:'Lora',serif;font-style:italic;font-size:.74rem;color:var(--mush-l);margin-bottom:14px;line-height:1.6">
+    Every lesson ends with a required practice task. No passive reading — you must log a session after each one.
+  </div>
+
+  <div id="lessons-list"></div>
+</div>
+
+<!-- ══════════════ EXTERNAL FEEDBACK ══════════════ -->
+<div class="page" id="page-feedback">
+  <div style="height:14px"></div>
+  <div class="sec">
+    <div class="sec-title">External Feedback</div>
+    <button class="sec-sub" onclick="openExtModal()">+ add</button>
+  </div>
+  <div style="font-family:'Lora',serif;font-style:italic;font-size:.74rem;color:var(--mush-l);margin-bottom:14px;line-height:1.6">
+    Log feedback from teachers, friends, or anyone who hears you. Turn every comment into an action plan.
+  </div>
+  <div id="feedback-list">
+    <div class="empty"><span>💬</span>No external feedback logged yet</div>
+  </div>
+</div>
+
+<!-- ══════════════ PROGRESS ══════════════ -->
+<div class="page" id="page-progress">
+  <div style="height:14px"></div>
+  <div class="sec"><div class="sec-title">Improvement Loops 🔁</div></div>
+
+  <div class="stats-row">
+    <div class="stat-tile"><span class="stat-n" id="p-sessions">0</span><span class="stat-l">sessions</span></div>
+    <div class="stat-tile"><span class="stat-n" id="p-journaled">0</span><span class="stat-l">journaled</span></div>
+    <div class="stat-tile"><span class="stat-n" id="p-streak">0</span><span class="stat-l">day streak</span></div>
+  </div>
+
+  <div class="loop-card" id="skill-loops">
+    <div class="loop-title">Active Fix Loops</div>
+    <div class="empty" style="padding:8px 0;font-size:.74rem"><span style="font-size:1.2rem">🔁</span>Fix loops appear once you start logging sessions</div>
+  </div>
+
+  <div class="loop-card">
+    <div class="loop-title">Most Avoided Skill</div>
+    <div id="avoided-skill" style="font-family:'Lora',serif;font-style:italic;font-size:.78rem;color:rgba(240,232,208,.65);padding:4px 0">Log more sessions to see your patterns</div>
+  </div>
+
+</div>
+
+</div><!-- end shell -->
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <button class="nb active" id="nb-home" onclick="goTo('home')"><span class="nb-icon">🏠</span><span class="nb-label">Today</span></button>
+  <button class="nb" id="nb-history" onclick="goTo('history')"><span class="nb-icon">📋</span><span class="nb-label">History</span></button>
+  <button class="nb" id="nb-songs" onclick="goTo('songs')"><span class="nb-icon">🎵</span><span class="nb-label">Songs</span></button>
+  <button class="nb" id="nb-lessons" onclick="goTo('lessons')"><span class="nb-icon">📚</span><span class="nb-label">Lessons</span></button>
+  <button class="nb" id="nb-feedback" onclick="goTo('feedback')"><span class="nb-icon">💬</span><span class="nb-label">Feedback</span></button>
+  <button class="nb" id="nb-progress" onclick="goTo('progress')"><span class="nb-icon">🔁</span><span class="nb-label">Progress</span></button>
+</div>
+
+<!-- ══ MODAL: START SESSION ══ -->
+<div class="modal-bg" id="session-modal" onclick="if(event.target===this)closeSessionModal()">
+<div class="modal">
+  <div class="modal-title">New Practice Session</div>
+
+  <div class="field">
+    <label>Today's Focus Skill <span class="req">*</span></label>
+    <div class="skill-grid" id="sm-skill-grid"></div>
+  </div>
+
+  <div id="sm-fix-check-wrap" style="display:none">
+    <div class="field">
+      <label>Did you fix last session's issue? <span class="req">*</span></label>
+      <div class="fix-check-row">
+        <div class="fix-opt" onclick="selectFixCheck('yes',this)">✓ Yes</div>
+        <div class="fix-opt" onclick="selectFixCheck('kinda',this)">~ Kinda</div>
+        <div class="fix-opt" onclick="selectFixCheck('no',this)">✗ Not yet</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Voice memo name (optional)</label>
+    <input type="text" id="sm-memo" placeholder="e.g. Cosmic Comfort take 3...">
+  </div>
+
+  <div class="field">
+    <label>Song you're practicing (optional)</label>
+    <select id="sm-song"><option value="">— none —</option></select>
+  </div>
+
+  <div style="font-family:'Lora',serif;font-style:italic;font-size:.73rem;color:var(--mush-l);margin-bottom:14px;line-height:1.6;background:rgba(122,170,114,.07);border:1px solid rgba(122,170,114,.15);border-radius:10px;padding:10px">
+    🌿 Do 2–3 attempts externally, then come back to log your results in the journal.
+  </div>
+
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" style="flex:1" onclick="startSession()">Begin Session ▶</button>
+    <button class="btn btn-ghost" onclick="closeSessionModal()">Cancel</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: SESSION JOURNAL ══ -->
+<div class="modal-bg" id="journal-modal" onclick="if(event.target===this)warnClose()">
+<div class="modal">
+  <div class="modal-title">Log Your Session ✦</div>
+  <div id="jm-session-ref" style="font-size:.7rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;margin-bottom:14px"></div>
+
+  <div class="field">
+    <label>Biggest mistake this session <span class="req">*</span></label>
+    <textarea id="jm-mistake" placeholder="Be specific. What exactly went wrong?"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Why did it happen? <span class="req">*</span></label>
+    <textarea id="jm-why" placeholder="Don't just say 'I don't know' — dig in."></textarea>
+  </div>
+
+  <div class="field">
+    <label>Your fix for next session <span class="req">*</span></label>
+    <textarea id="jm-fix" placeholder="One concrete, specific thing to try differently."></textarea>
+  </div>
+
+  <div class="field">
+    <label>Most improved thing this session</label>
+    <input type="text" id="jm-improved" placeholder="Even small wins count.">
+  </div>
+
+  <div class="field">
+    <label>What did you avoid practicing?</label>
+    <input type="text" id="jm-avoided" placeholder="Be honest.">
+  </div>
+
+  <div class="field">
+    <label>Ghost note — where you messed up in the song (optional)</label>
+    <textarea id="jm-ghost" placeholder="e.g. 'bridge section bar 3 — keep going flat on the C'" style="min-height:56px"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Self-rating</label>
+    <div class="rating-row" id="jm-rating-row">
+      <div class="rating-btn" onclick="setRating(1,this)">1</div>
+      <div class="rating-btn" onclick="setRating(2,this)">2</div>
+      <div class="rating-btn" onclick="setRating(3,this)">3</div>
+      <div class="rating-btn" onclick="setRating(4,this)">4</div>
+      <div class="rating-btn" onclick="setRating(5,this)">5</div>
+      <div class="rating-btn" onclick="setRating(6,this)">6</div>
+      <div class="rating-btn" onclick="setRating(7,this)">7</div>
+      <div class="rating-btn" onclick="setRating(8,this)">8</div>
+      <div class="rating-btn" onclick="setRating(9,this)">9</div>
+      <div class="rating-btn" onclick="setRating(10,this)">10</div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-full" onclick="saveJournal()" style="margin-top:4px">Save Journal Entry 🌿</button>
+</div>
+</div>
+
+<!-- ══ MODAL: SET FOCUS ══ -->
+<div class="modal-bg" id="focus-modal" onclick="if(event.target===this)closeFocusModal()">
+<div class="modal" style="max-width:360px">
+  <div class="modal-title">Set Today's Focus</div>
+  <div style="font-family:'Lora',serif;font-style:italic;font-size:.74rem;color:var(--mush-l);margin-bottom:14px">Pick ONE skill. Lock in. Don't change it mid-session.</div>
+  <div class="skill-grid" id="focus-skill-grid"></div>
+  <div class="field" style="margin-top:8px">
+    <label>Custom focus (optional)</label>
+    <input type="text" id="focus-custom" placeholder="e.g. chest voice in bridges...">
+  </div>
+  <button class="btn btn-primary btn-full" onclick="saveFocus()">Set Focus ✦</button>
+</div>
+</div>
+
+<!-- ══ MODAL: ADD SONG ══ -->
+<div class="modal-bg" id="song-modal" onclick="if(event.target===this)closeSongModal()">
+<div class="modal">
+  <div class="modal-title" id="song-modal-title">Add a Song</div>
+  <div class="field"><label>Song title <span class="req">*</span></label><input type="text" id="sng-title" placeholder="e.g. Cosmic Comfort"></div>
+  <div class="field"><label>Original or cover?</label>
+    <select id="sng-type"><option value="original">🌿 Original</option><option value="cover">🎵 Cover</option></select>
+  </div>
+  <div class="field"><label>Key / tempo / notes</label><input type="text" id="sng-info" placeholder="e.g. key of G, slow, emotional bridge..."></div>
+  <div class="field"><label>Lyrics (paste them here — practice on the go)</label><textarea id="sng-lyrics" placeholder="Paste lyrics here..." style="min-height:120px"></textarea></div>
+  <div class="field"><label>Ghost notes — where you always mess up</label><textarea id="sng-ghost" placeholder="e.g. 'verse 2 line 3 — rushing the rhythm'" style="min-height:72px"></textarea></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" style="flex:1" onclick="saveSong()">Save Song 🎵</button>
+    <button class="btn btn-ghost" onclick="closeSongModal()">Cancel</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: EXTERNAL FEEDBACK ══ -->
+<div class="modal-bg" id="ext-modal" onclick="if(event.target===this)closeExtModal()">
+<div class="modal">
+  <div class="modal-title">Log External Feedback</div>
+  <div class="field"><label>Who gave this feedback? <span class="req">*</span></label><input type="text" id="ef-who" placeholder="e.g. vocal coach, best friend, voice note review..."></div>
+  <div class="field"><label>Exact quote or what they said <span class="req">*</span></label><textarea id="ef-quote" placeholder="Write it down exactly as they said it..."></textarea></div>
+  <div class="field"><label>Skill area</label>
+    <div class="skill-grid" id="ef-skill-grid"></div>
+  </div>
+  <div class="field"><label>Your action plan from this <span class="req">*</span></label><textarea id="ef-plan" placeholder="What will you actually do with this feedback?"></textarea></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" style="flex:1" onclick="saveExtFeedback()">Save Feedback 💬</button>
+    <button class="btn btn-ghost" onclick="closeExtModal()">Cancel</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: VIEW SESSION ══ -->
+<div class="modal-bg" id="view-modal" onclick="if(event.target===this)closeViewModal()">
+<div class="modal" id="view-modal-content">
+</div>
+</div>
+
+<!-- ══ MODAL: VIEW SONG ══ -->
+<div class="modal-bg" id="view-song-modal" onclick="if(event.target===this)closeViewSong()">
+<div class="modal" id="view-song-content">
+</div>
+</div>
+
+<script>
+// ── CONSTANTS ──
+const SKILLS = ['Breath Support','Pitch Accuracy','Tone & Resonance','Head Voice','Chest Voice','Transitions','Dynamics','Rhythm & Timing','Emotion & Delivery','Runs & Agility'];
+const SKILL_SHORT = {'Breath Support':'Breath','Pitch Accuracy':'Pitch','Tone & Resonance':'Tone','Head Voice':'Head Voice','Chest Voice':'Chest Voice','Transitions':'Transitions','Dynamics':'Dynamics','Rhythm & Timing':'Rhythm','Emotion & Delivery':'Emotion','Runs & Agility':'Runs'};
+
+// ── STATE ──
+let sessions=[], extFeedback=[], songs=[], currentFocus='', pendingSession=null;
+let selectedSkill='', selectedFixCheck='', selectedRating=0, selectedExtSkill='';
+let filterPinnedOnly=false, editingSongId=null;
+let streak=0;
+
+// ── LOAD ──
+function load(){
+  try{sessions=JSON.parse(localStorage.getItem('mv2_sessions')||'[]');}catch(e){sessions=[];}
+  try{extFeedback=JSON.parse(localStorage.getItem('mv2_ext')||'[]');}catch(e){extFeedback=[];}
+  try{songs=JSON.parse(localStorage.getItem('mv2_songs')||'[]');}catch(e){songs=[];}
+  try{currentFocus=localStorage.getItem('mv2_focus')||'';}catch(e){}
+  try{pendingSession=JSON.parse(localStorage.getItem('mv2_pending')||'null');}catch(e){pendingSession=null;}
+  try{streak=parseInt(localStorage.getItem('mv2_streak')||'0');}catch(e){streak=0;}
+}
+
+function save(){
+  try{
+    localStorage.setItem('mv2_sessions',JSON.stringify(sessions));
+    localStorage.setItem('mv2_ext',JSON.stringify(extFeedback));
+    localStorage.setItem('mv2_songs',JSON.stringify(songs));
+    localStorage.setItem('mv2_focus',currentFocus);
+    localStorage.setItem('mv2_pending',JSON.stringify(pendingSession));
+    localStorage.setItem('mv2_streak',streak);
+  }catch(e){}
+}
+
+// ── NAV ──
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nb-'+page).classList.add('active');
+  const tabMap={home:0,history:1,songs:2,lessons:3,feedback:4,progress:5};
+  if(tabMap[page]!==undefined) document.querySelectorAll('.tab')[tabMap[page]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='progress')renderProgress();
+  if(page==='history')renderHistory();
+  if(page==='songs')renderSongs();
+  if(page==='feedback')renderExtFeedback();
+}
+
+// ── HOME ──
+function renderHome(){
+  // focus hero
+  if(currentFocus){
+    document.getElementById('fh-skill-display').textContent=currentFocus;
+    document.getElementById('fh-sub-display').textContent='Stay locked in. 2–3 attempts. Come back and log.';
+  }
+  // last fix
+  const lastJournaled=sessions.filter(s=>s.journaled).sort((a,b)=>b.id-a.id)[0];
+  const lastFixEl=document.getElementById('fh-last-fix');
+  if(lastJournaled&&lastJournaled.fix){
+    document.getElementById('fh-last-fix-text').textContent=lastJournaled.fix;
+    lastFixEl.style.display='';
+  } else {
+    lastFixEl.style.display='none';
+  }
+  // pending banner
+  document.getElementById('pending-journal-banner').style.display=pendingSession?'':'none';
+  // quick stats
+  document.getElementById('qs-sessions').textContent=sessions.length;
+  document.getElementById('qs-streak').textContent=streak;
+  document.getElementById('qs-loops').textContent=countLoops();
+  // last session
+  renderLastSession();
+  // streak pill
+  document.getElementById('streak-pill').textContent='🔥 '+streak+' day streak';
+}
+
+function countLoops(){
+  // a loop = same skill appears in fix of consecutive sessions
+  let count=0;
+  for(let i=1;i<sessions.length;i++){
+    if(sessions[i-1].skill===sessions[i].skill&&sessions[i].fixCheck==='yes')count++;
+  }
+  return count;
+}
+
+function renderLastSession(){
+  const el=document.getElementById('last-session-card');
+  const last=sessions.filter(s=>s.journaled).sort((a,b)=>b.id-a.id)[0];
+  if(!last){el.innerHTML='<div class="empty"><span>🎙️</span>No sessions yet — start your first above</div>';return;}
+  el.innerHTML=`
+    <div class="card highlight" onclick="viewSession(${last.id})" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div style="font-family:'Lora',serif;font-size:.82rem;color:var(--sage-l);font-weight:500">${esc(last.skill)}</div>
+        <div style="font-size:.65rem;color:var(--mush-l);font-style:italic">${last.date} ${last.rating?'· '+last.rating+'/10':''}</div>
+      </div>
+      <div style="font-size:.74rem;color:rgba(240,232,208,.7);font-family:'Lora',serif;font-style:italic;line-height:1.55;margin-bottom:8px">
+        <strong style="color:var(--rose-l);font-style:normal;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px">Biggest mistake</strong>
+        ${esc(last.mistake||'—')}
+      </div>
+      ${last.fix?`<div style="background:rgba(200,149,58,.08);border:1px solid rgba(200,149,58,.15);border-radius:9px;padding:8px 10px;font-size:.72rem;color:var(--gold-l);font-family:'Lora',serif;font-style:italic">
+        <strong style="color:var(--gold-ll);font-style:normal;font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px">Fix for next session</strong>
+        ${esc(last.fix)}
+      </div>`:''}
+    </div>`;
+}
+
+// ── FOCUS MODAL ──
+function openFocusModal(){
+  renderSkillGrid('focus-skill-grid',null,(s)=>{});
+  document.getElementById('focus-custom').value='';
+  document.getElementById('focus-modal').classList.add('open');
+}
+function closeFocusModal(){document.getElementById('focus-modal').classList.remove('open');}
+function saveFocus(){
+  const custom=document.getElementById('focus-custom').value.trim();
+  const chosen=document.querySelector('#focus-skill-grid .skill-pill.sel');
+  currentFocus=custom||(chosen?chosen.dataset.skill:'');
+  if(!currentFocus){alert('Pick a skill or type a custom focus');return;}
+  save();closeFocusModal();renderHome();
+}
+
+// ── SESSION MODAL ──
+function openSessionModal(){
+  if(pendingSession){openJournalForPending();return;}
+  selectedSkill=currentFocus||'';
+  selectedFixCheck='';
+  renderSkillGrid('sm-skill-grid',selectedSkill,(s)=>{selectedSkill=s;});
+  // show fix check if there's a last session
+  const lastJ=sessions.filter(s=>s.journaled).sort((a,b)=>b.id-a.id)[0];
+  const wrap=document.getElementById('sm-fix-check-wrap');
+  if(lastJ&&lastJ.fix){
+    wrap.style.display='';
+    wrap.querySelector('label').innerHTML=`Did you fix last session's issue? <span class="req">*</span><br><span style="font-weight:400;font-style:italic;font-size:.7rem;color:var(--mush-l)">"${esc(lastJ.fix.substring(0,60))}${lastJ.fix.length>60?'...':''}"</span>`;
+  } else {
+    wrap.style.display='none';
+  }
+  // populate song select
+  const sel=document.getElementById('sm-song');
+  sel.innerHTML='<option value="">— none —</option>'+songs.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
+  document.getElementById('sm-memo').value='';
+  document.getElementById('session-modal').classList.add('open');
+}
+function closeSessionModal(){document.getElementById('session-modal').classList.remove('open');}
+
+function startSession(){
+  const lastJ=sessions.filter(s=>s.journaled).sort((a,b)=>b.id-a.id)[0];
+  if(!selectedSkill){alert('Pick a focus skill first');return;}
+  if(lastJ&&lastJ.fix&&!selectedFixCheck){alert('Answer whether you fixed last session\'s issue');return;}
+  pendingSession={
+    id:Date.now(),
+    skill:selectedSkill,
+    fixCheck:selectedFixCheck,
+    memo:document.getElementById('sm-memo').value.trim(),
+    songId:parseInt(document.getElementById('sm-song').value)||null,
+    date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+    journaled:false
+  };
+  save();closeSessionModal();
+  // update focus
+  currentFocus=selectedSkill;save();
+  renderHome();
+  // open journal immediately
+  setTimeout(()=>{
+    if(confirm('Session started! ▶\n\nGo practice now.\n\nCome back here when you\'re done to log your session.')){
+      // they'll tap later
+    }
+  },200);
+}
+
+// ── JOURNAL MODAL ──
+function openJournalForPending(){
+  if(!pendingSession)return;
+  selectedRating=0;
+  document.getElementById('jm-session-ref').textContent=
+    `Session: ${pendingSession.skill} · ${pendingSession.date}${pendingSession.memo?' · "'+pendingSession.memo+'"':''}`;
+  document.getElementById('jm-mistake').value='';
+  document.getElementById('jm-why').value='';
+  document.getElementById('jm-fix').value='';
+  document.getElementById('jm-improved').value='';
+  document.getElementById('jm-avoided').value='';
+  document.getElementById('jm-ghost').value='';
+  document.querySelectorAll('#jm-rating-row .rating-btn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('journal-modal').classList.add('open');
+  document.getElementById('pending-journal-banner').style.display='none';
+}
+
+function warnClose(){
+  if(confirm('You haven\'t saved your journal entry. This is required. Really close?')){
+    document.getElementById('journal-modal').classList.remove('open');
+  }
+}
+
+function setRating(n,el){
+  selectedRating=n;
+  document.querySelectorAll('#jm-rating-row .rating-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function saveJournal(){
+  const mistake=document.getElementById('jm-mistake').value.trim();
+  const why=document.getElementById('jm-why').value.trim();
+  const fix=document.getElementById('jm-fix').value.trim();
+  if(!mistake){alert('Biggest mistake is required');return;}
+  if(!why){alert('Why it happened is required');return;}
+  if(!fix){alert('Fix for next session is required');return;}
+
+  const s={
+    ...pendingSession,
+    journaled:true,
+    mistake,why,fix,
+    improved:document.getElementById('jm-improved').value.trim(),
+    avoided:document.getElementById('jm-avoided').value.trim(),
+    ghost:document.getElementById('jm-ghost').value.trim(),
+    rating:selectedRating||null,
+    pinned:false
+  };
+  sessions.unshift(s);
+  pendingSession=null;
+  updateStreak();
+  save();
+  document.getElementById('journal-modal').classList.remove('open');
+  renderHome();
+  renderHistory();
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  const list=document.getElementById('history-list');
+  list.innerHTML='';
+  let toShow=filterPinnedOnly?sessions.filter(s=>s.pinned&&s.journaled):sessions.filter(s=>s.journaled);
+  if(!toShow.length){list.innerHTML='<div class="empty"><span>📋</span>'+(filterPinnedOnly?'No pinned sessions':'No sessions logged yet')+'</div>';return;}
+  toShow.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='history-card'+(s.pinned?' pinned-card':'');
+    card.innerHTML=`
+      <button class="hc-pin${s.pinned?' active':''}" onclick="event.stopPropagation();togglePin(${s.id})" title="Pin session">📌</button>
+      <div class="hc-top">
+        <div>
+          <div class="hc-focus">${esc(s.skill)}${s.memo?' <span style="font-size:.68rem;color:var(--mush-l);font-style:italic">· '+esc(s.memo)+'</span>':''}</div>
+          <div class="hc-date">${s.date}</div>
+        </div>
+        ${s.rating?`<div class="hc-rating">${s.rating}/10</div>`:''}
+      </div>
+      <div class="hc-mistake">${esc(s.mistake)}</div>
+      <div class="hc-tags">
+        ${s.fix?`<div class="hc-tag fix">→ ${esc(s.fix.substring(0,40))}${s.fix.length>40?'...':''}</div>`:''}
+        ${s.fixCheck?`<div class="hc-tag">${s.fixCheck==='yes'?'✓ Fixed':s.fixCheck==='kinda'?'~ Kinda fixed':'✗ Not fixed'}</div>`:''}
+        ${s.pinned?'<div class="hc-tag pinned-tag">📌 pinned</div>':''}
+      </div>`;
+    card.onclick=()=>viewSession(s.id);
+    list.appendChild(card);
+  });
+}
+
+function togglePin(id){
+  const s=sessions.find(x=>x.id===id);
+  if(s)s.pinned=!s.pinned;
+  save();renderHistory();
+}
+
+function togglePinnedOnly(){
+  filterPinnedOnly=!filterPinnedOnly;
+  document.getElementById('pin-filter-btn').textContent=filterPinnedOnly?'show all':'show pinned';
+  renderHistory();
+}
+
+function viewSession(id){
+  const s=sessions.find(x=>x.id===id);
+  if(!s)return;
+  const song=s.songId?songs.find(x=>x.id===s.songId):null;
+  document.getElementById('view-modal-content').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div class="modal-title" style="margin-bottom:0">${esc(s.skill)}</div>
+      <button onclick="closeViewModal()" style="background:none;border:none;color:var(--mush-l);font-size:1.2rem;cursor:pointer;padding:0 0 0 10px">✕</button>
+    </div>
+    <div style="font-size:.66rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;margin-bottom:16px">${s.date}${s.rating?' · '+s.rating+'/10':''}${song?' · practicing "'+esc(song.title)+'"':''}</div>
+    ${row('Biggest Mistake',s.mistake,'var(--rose-l)')}
+    ${row('Why It Happened',s.why,'var(--mush-l)')}
+    ${row('Fix for Next Session',s.fix,'var(--gold-l)')}
+    ${s.improved?row('Most Improved',s.improved,'var(--sage-l)'):''}
+    ${s.avoided?row('What I Avoided',s.avoided,'var(--lav-l)'):''}
+    ${s.ghost?`<div style="margin-bottom:12px"><div style="font-size:.62rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-family:'Nunito',sans-serif;margin-bottom:5px">👻 Ghost Notes</div><div style="font-size:.76rem;color:var(--parch);font-family:'Lora',serif;font-style:italic;line-height:1.6;background:rgba(200,149,58,.07);border:1px solid rgba(200,149,58,.15);border-radius:9px;padding:10px">${esc(s.ghost)}</div></div>`:''}
+    ${s.fixCheck?`<div style="font-size:.72rem;color:var(--mush-l);font-family:Lora,serif;font-style:italic">Previous fix: ${s.fixCheck==='yes'?'Fixed it':s.fixCheck==='kinda'?'Kinda':'Not yet'}</div>`:''}
+    <button class="btn btn-ghost btn-sm btn-full" style="margin-top:14px" onclick="closeViewModal()">Close</button>
+  `;
+  document.getElementById('view-modal').classList.add('open');
+}
+function row(label,text,col){
+  return `<div style="margin-bottom:12px"><div style="font-size:.62rem;color:${col};text-transform:uppercase;letter-spacing:.08em;font-family:'Nunito',sans-serif;margin-bottom:4px">${label}</div><div style="font-size:.78rem;color:var(--parch);font-family:'Lora',serif;font-style:italic;line-height:1.65">${esc(text)}</div></div>`;
+}
+function closeViewModal(){document.getElementById('view-modal').classList.remove('open');}
+
+// ── SONGS ──
+function renderSongs(){
+  const list=document.getElementById('songs-list');
+  list.innerHTML='';
+  if(!songs.length){list.innerHTML='<div class="empty"><span>🎵</span>No songs yet — add your originals and covers to practice anywhere</div>';return;}
+  songs.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='song-card';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="song-name">${esc(s.title)}</div>
+          <div class="song-meta">${s.type==='original'?'🌿 Original':'🎵 Cover'}${s.info?' · '+esc(s.info):''}</div>
+        </div>
+        <button onclick="event.stopPropagation();deleteSong(${s.id})" style="background:none;border:none;color:rgba(192,120,112,.3);font-size:.85rem;cursor:pointer;padding:2px 4px;transition:color .2s" onmouseover="this.style.color='var(--rose)'" onmouseout="this.style.color='rgba(192,120,112,.3)'">✕</button>
+      </div>`;
+    card.onclick=()=>viewSong(s.id);
+    list.appendChild(card);
+  });
+}
+
+function openSongModal(){
+  editingSongId=null;
+  ['sng-title','sng-info','sng-lyrics','sng-ghost'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sng-type').value='original';
+  document.getElementById('song-modal-title').textContent='Add a Song';
+  document.getElementById('song-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('sng-title').focus(),100);
+}
+function closeSongModal(){document.getElementById('song-modal').classList.remove('open');}
+
+function saveSong(){
+  const title=document.getElementById('sng-title').value.trim();
+  if(!title){alert('Song needs a title 🎵');return;}
+  const song={
+    id:editingSongId||Date.now(),
+    title,
+    type:document.getElementById('sng-type').value,
+    info:document.getElementById('sng-info').value.trim(),
+    lyrics:document.getElementById('sng-lyrics').value.trim(),
+    ghost:document.getElementById('sng-ghost').value.trim(),
+    added:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  };
+  if(editingSongId){
+    const idx=songs.findIndex(s=>s.id===editingSongId);
+    if(idx>=0)songs[idx]=song;
+  } else {
+    songs.unshift(song);
+  }
+  save();closeSongModal();renderSongs();
+}
+
+function deleteSong(id){
+  if(!confirm('Remove this song?'))return;
+  songs=songs.filter(s=>s.id!==id);
+  save();renderSongs();
+}
+
+function viewSong(id){
+  const s=songs.find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('view-song-content').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div class="modal-title" style="margin-bottom:0">${esc(s.title)}</div>
+      <button onclick="closeViewSong()" style="background:none;border:none;color:var(--mush-l);font-size:1.2rem;cursor:pointer;padding:0 0 0 10px">✕</button>
+    </div>
+    <div style="font-size:.66rem;color:var(--mush-l);font-family:'Lora',serif;font-style:italic;margin-bottom:14px">${s.type==='original'?'🌿 Original':'🎵 Cover'}${s.info?' · '+esc(s.info):''} · added ${s.added}</div>
+    ${s.ghost?`<div style="margin-bottom:14px"><div style="font-size:.62rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-family:'Nunito',sans-serif;margin-bottom:5px">👻 Ghost Notes — where you mess up</div><div class="song-ghost">${esc(s.ghost)}</div></div>`:''}
+    ${s.lyrics?`<div style="font-size:.62rem;color:var(--sage);text-transform:uppercase;letter-spacing:.08em;font-family:'Nunito',sans-serif;margin-bottom:8px">Lyrics</div><div class="song-lyrics">${esc(s.lyrics)}</div>`:'<div style="font-family:\'Lora\',serif;font-style:italic;font-size:.76rem;color:var(--mush-l)">No lyrics added</div>'}
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-gold btn-sm" style="flex:1" onclick="editSong(${s.id})">Edit ✏️</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeViewSong()">Close</button>
+    </div>
+  `;
+  document.getElementById('view-song-modal').classList.add('open');
+}
+function closeViewSong(){document.getElementById('view-song-modal').classList.remove('open');}
+function editSong(id){
+  const s=songs.find(x=>x.id===id);if(!s)return;
+  editingSongId=id;
+  document.getElementById('sng-title').value=s.title;
+  document.getElementById('sng-type').value=s.type;
+  document.getElementById('sng-info').value=s.info||'';
+  document.getElementById('sng-lyrics').value=s.lyrics||'';
+  document.getElementById('sng-ghost').value=s.ghost||'';
+  document.getElementById('song-modal-title').textContent='Edit Song';
+  closeViewSong();
+  document.getElementById('song-modal').classList.add('open');
+}
+
+// ── LESSONS ──
+const LESSONS=[
+  {id:1,icon:'🌬️',title:'Breath Foundation',desc:'Diaphragmatic breathing is the root of everything. Without it, your voice has no power or control.',task:'Sing a full phrase on one breath, focusing only on breath support. Record it. Note where you ran out of air.',skill:'Breath Support'},
+  {id:2,icon:'🎵',title:'Pitch Accuracy & Ear Training',desc:'Your ear has to hear it before your voice can do it. Pitch is a skill — it is trainable.',task:'Pick 5 notes on an instrument or app. Sing each one, record, listen back. Write down which ones were off.',skill:'Pitch Accuracy'},
+  {id:3,icon:'✨',title:'Resonance & Warmth',desc:'Tone comes from where you place the sound — chest, throat, mask, head. Explore each placement.',task:'Hum a comfortable note. Move it around your skull. Feel where it vibrates. Then sing a phrase placing it there.',skill:'Tone & Resonance'},
+  {id:4,icon:'🎤',title:'Head Voice & Chest Voice',desc:'Most singers avoid their head voice. That is where the magic lives. Learn to find it without flipping.',task:'Slide from your lowest comfortable note to your highest. Notice where the flip happens. Repeat 10x. Log it.',skill:'Head Voice'},
+  {id:5,icon:'💫',title:'Transitions & Bridges',desc:'The break between registers is the hardest part of singing. Smooth transitions = advanced singer.',task:'Find your passaggio (where the flip happens). Practice 5 slow slides through it. Record and log what happened.',skill:'Transitions'},
+  {id:6,icon:'🎭',title:'Emotion & Delivery',desc:'Technical skill means nothing without feeling. Your emotional connection is your greatest instrument.',task:'Sing a verse of something you wrote. Sing it like no one will ever hear it. Record. Listen for where you held back.',skill:'Emotion & Delivery'},
+  {id:7,icon:'🏃',title:'Runs & Agility',desc:'Runs are not decoration — they require control, precision, and muscle memory built over time.',task:'Practice a simple 5-note ascending and descending run slowly. Speed up only when clean. Log your fastest clean tempo.',skill:'Runs & Agility'},
+  {id:8,icon:'🎼',title:'Songwriting & Melody',desc:'Your melodies should serve the words. Every note choice is intentional.',task:'Take one of your songs. Sing just the melody with "da" instead of lyrics. Notice where the melody feels weak.',skill:'Emotion & Delivery'},
+];
+
+function renderLessons(){
+  const list=document.getElementById('lessons-list');
+  list.innerHTML='';
+  LESSONS.forEach(l=>{
+    const card=document.createElement('div');
+    card.className='lesson-card';
+    card.innerHTML=`
+      <div class="lc-top">
+        <div class="lc-icon">${l.icon}</div>
+        <div>
+          <div class="lc-title">${l.title}</div>
+          <div class="lc-desc">${l.desc}</div>
+        </div>
+      </div>
+      <div class="lc-task">
+        <strong>Required Practice Task</strong>
+        ${l.task}
+      </div>
+      <button class="btn btn-primary btn-sm btn-full" style="margin-top:10px" onclick="startLessonSession('${esc(l.skill)}','${esc(l.title)}')">Practice this → Log session</button>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function startLessonSession(skill,lessonTitle){
+  currentFocus=skill;save();
+  openSessionModal();
+}
+
+// ── EXTERNAL FEEDBACK ──
+function openExtModal(){
+  ['ef-who','ef-quote','ef-plan'].forEach(id=>document.getElementById(id).value='');
+  selectedExtSkill='';
+  renderSkillGrid('ef-skill-grid',null,(s)=>{selectedExtSkill=s;});
+  document.getElementById('ext-modal').classList.add('open');
+}
+function closeExtModal(){document.getElementById('ext-modal').classList.remove('open');}
+
+function saveExtFeedback(){
+  const who=document.getElementById('ef-who').value.trim();
+  const quote=document.getElementById('ef-quote').value.trim();
+  const plan=document.getElementById('ef-plan').value.trim();
+  if(!who||!quote||!plan){alert('Who, what they said, and your action plan are all required');return;}
+  extFeedback.unshift({
+    id:Date.now(),
+    who,quote,plan,
+    skill:selectedExtSkill,
+    date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  });
+  save();closeExtModal();renderExtFeedback();
+}
+
+function renderExtFeedback(){
+  const list=document.getElementById('feedback-list');
+  list.innerHTML='';
+  if(!extFeedback.length){list.innerHTML='<div class="empty"><span>💬</span>No external feedback logged yet</div>';return;}
+  extFeedback.forEach(f=>{
+    const card=document.createElement('div');
+    card.className='ext-card';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div class="ext-who">💬 ${esc(f.who)} · ${f.date}</div>
+        <button onclick="delExt(${f.id})" style="background:none;border:none;color:rgba(192,120,112,.3);font-size:.8rem;cursor:pointer">✕</button>
+      </div>
+      ${f.skill?`<div class="ext-skill-tag">🎯 ${esc(f.skill)}</div>`:''}
+      <div class="ext-quote">"${esc(f.quote)}"</div>
+      <div style="font-size:.6rem;color:var(--sage-l);text-transform:uppercase;letter-spacing:.08em;font-family:'Nunito',sans-serif;margin-bottom:3px">Action Plan</div>
+      <div class="ext-plan">${esc(f.plan)}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function delExt(id){
+  extFeedback=extFeedback.filter(f=>f.id!==id);
+  save();renderExtFeedback();
+}
+
+// ── PROGRESS ──
+function renderProgress(){
+  const journaled=sessions.filter(s=>s.journaled);
+  document.getElementById('p-sessions').textContent=sessions.length;
+  document.getElementById('p-journaled').textContent=journaled.length;
+  document.getElementById('p-streak').textContent=streak;
+
+  // fix loops
+  const loopEl=document.getElementById('skill-loops');
+  // group consecutive sessions by skill and track fix attempts
+  const loops=[];
+  const skillSessions={};
+  journaled.slice().reverse().forEach(s=>{
+    if(!skillSessions[s.skill])skillSessions[s.skill]=[];
+    skillSessions[s.skill].push(s);
+  });
+  Object.entries(skillSessions).forEach(([skill,ss])=>{
+    if(ss.length>=2){
+      const fixed=ss.filter(s=>s.fixCheck==='yes').length;
+      loops.push({skill,count:ss.length,fixed,lastFix:ss[ss.length-1].fix});
+    }
+  });
+  if(!loops.length){
+    loopEl.innerHTML='<div class="loop-title">Active Fix Loops</div><div class="empty" style="padding:8px 0;font-size:.74rem"><span style="font-size:1.2rem">🔁</span>Log 2+ sessions on the same skill to see loops</div>';
+  } else {
+    loopEl.innerHTML='<div class="loop-title">Active Fix Loops</div>'+loops.map((l,i)=>`
+      <div class="loop-item">
+        <div class="loop-num">${i+1}</div>
+        <div class="loop-text">
+          <div class="loop-skill">${esc(l.skill)}</div>
+          <div class="loop-fix">${esc(l.lastFix||'No fix logged')}</div>
+          <div class="loop-count">${l.count} sessions · ${l.fixed} times fixed</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // most avoided
+  const avoided={};
+  journaled.forEach(s=>{if(s.avoided)avoided[s.avoided]=(avoided[s.avoided]||0)+1;});
+  const topAvoided=Object.entries(avoided).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('avoided-skill').textContent=topAvoided?`"${topAvoided[0]}" (mentioned ${topAvoided[1]}x)`:'Log more sessions to see your patterns';
+}
+
+// ── STREAK ──
+function updateStreak(){
+  const today=new Date().toDateString();
+  const last=localStorage.getItem('mv2_last_session');
+  if(last!==today){
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    streak=(last===yest.toDateString())?streak+1:1;
+    localStorage.setItem('mv2_last_session',today);
+    localStorage.setItem('mv2_streak',streak);
+  }
+}
+
+// ── SKILL GRID HELPER ──
+function renderSkillGrid(containerId,preSelected,onSelect){
+  const c=document.getElementById(containerId);
+  c.innerHTML=SKILLS.map(s=>`
+    <div class="skill-pill${preSelected===s?' sel':''}" data-skill="${s}" onclick="handleSkillPick('${containerId}','${s}',this)">${SKILL_SHORT[s]||s}</div>
+  `).join('');
+}
+function handleSkillPick(containerId,skill,el){
+  document.querySelectorAll('#'+containerId+' .skill-pill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  // for session modal, update selectedSkill
+  if(containerId==='sm-skill-grid')selectedSkill=skill;
+  if(containerId==='ef-skill-grid')selectedExtSkill=skill;
+}
+
+function selectFixCheck(val,el){
+  selectedFixCheck=val;
+  document.querySelectorAll('.fix-opt').forEach(o=>o.className='fix-opt');
+  el.className='fix-opt sel-'+val;
+}
+
+// ── UTILS ──
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── INIT ──
+load();
+renderHome();
+renderLessons();
+renderSessions_init();
+
+function renderSessions_init(){
+  // just ensure pending banner is right
+  document.getElementById('pending-journal-banner').style.display=pendingSession?'':'none';
+}
+</script>
+</body>
+</html>
